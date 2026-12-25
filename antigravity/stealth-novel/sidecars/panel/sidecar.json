@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Vesper",
+  "description": "日志伪装风格的隐身写作侧边栏：鼠标移入底部热区直接打字，移出 0ms 瞬隐，回车自动落盘写入本地 txt。",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Vesper",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Vesper"
+      }
+    ]
+  }
+}

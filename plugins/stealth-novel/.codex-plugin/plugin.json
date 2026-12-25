@@ -1,0 +1,24 @@
+{
+  "name": "stealth-novel",
+  "version": "1.0.0",
+  "description": "在 Windows 版 Codex 主输入框下方打开本地写作条。只使用当前实例的本机调试连接。",
+  "author": {
+    "name": "本地写作工具"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Vesper",
+    "shortDescription": "悬停写作，移开即隐藏，回车保存到本地 TXT。",
+    "longDescription": "在聊天中选择「打开写作条」并发送，即可在 Codex 输入框下方显示细线。移入自动聚焦，移出或 Esc 隐藏。Enter 或 Ctrl+S 追加一段。需要 Windows、Node.js 和已开启本机调试的 Codex 窗口。关闭写作条会结束本次插件后台。",
+    "category": "Productivity",
+    "developerName": "本地写作工具",
+    "brandColor": "#237465",
+    "logo": "./assets/mark.svg",
+    "composerIcon": "./assets/mark.svg",
+    "defaultPrompt": [
+      "打开写作条",
+      "查看写作条状态",
+      "关闭写作条"
+    ]
+  }
+}

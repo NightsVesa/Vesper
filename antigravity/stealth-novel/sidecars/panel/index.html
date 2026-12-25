@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>worker-telemetry</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Top innocent telemetry header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="topbar-title">runtime-worker</span>
+        <span class="topbar-badge" id="statusBadge">idle</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="peekToggle" class="icon-btn" type="button" title="按住或悬停查看最近已写段落（移开即恢复日志伪装）">tail</button>
+        <button id="openFileBtn" class="icon-btn" type="button" title="在默认编辑器中打开本地 txt 文件">txt</button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="设置本地 txt 路径与选项">cfg</button>
+      </div>
+    </header>
+
+    <!-- Collapsible settings drawer (hidden by default for clean disguise) -->
+    <section id="settingsDrawer" class="settings-drawer hidden">
+      <div class="setting-row">
+        <label class="setting-label" for="txtPathInput">本地 txt 文件路径</label>
+        <div class="setting-inline">
+          <input id="txtPathInput" class="setting-input" type="text" spellcheck="false" />
+          <button id="savePathBtn" class="mini-btn" type="button">保存</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label" for="prefixInput">日志伪装前缀</label>
+        <div class="setting-inline">
+          <input id="prefixInput" class="setting-input" type="text" spellcheck="false" />
+          <button id="savePrefixBtn" class="mini-btn" type="button">应用</button>
+        </div>
+      </div>
+
+      <div class="setting-checks">
+        <label class="check-item">
+          <input id="composerCheck" type="checkbox" />
+          <span>在主会话输入框下方显示写作条</span>
+        </label>
+        <div id="bridgeStatus" role="status">正在检查连接</div>
+        <label class="check-item">
+          <input id="guideCheck" type="checkbox" />
+          <span>显示热区引导线</span>
+        </label>
+        <label class="check-item">
+          <input id="indentCheck" type="checkbox" />
+          <span>段首自动缩进（全角两格）</span>
+        </label>
+        <label class="check-item" id="codexRow">
+          <input id="codexOverlayCheck" type="checkbox" />
+          <span>同步挂载 Codex 桌面端写作条</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Main camouflage area: boring runtime worker logs by default; hover 'tail' to peek recent novel lines -->
+    <main class="log-stage" id="logStage">
+      <div class="log-feed" id="fakeLogFeed"></div>
+      <div class="peek-feed hidden" id="peekFeed"></div>
+    </main>
+
+    <!-- Bottom stealth hover-to-type strip -->
+    <footer class="stealth-dock">
+      <div id="stealthZone" class="stealth-zone" data-guide="false">
+        <div class="stealth-guide">
+          <span>移入底部长条直接打字 · 移出 0ms 瞬隐</span>
+        </div>
+
+        <div class="stealth-bar" id="stealthBar">
+          <span class="stealth-prefix" id="stealthPrefix">[ag:idle]</span>
+          <input
+            id="novelInput"
+            class="stealth-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="worker ready · 输入正文，Enter 自动写入 txt"
+          />
+          <span class="stealth-meta">
+            <span class="stealth-flash" id="saveFlash">saved</span>
+            <span class="stealth-count" id="charCount">0c</span>
+            <button id="fileLinkBtn" class="stealth-file" type="button">codex-novel.txt</button>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
