@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const bundle = ["writer.js", "composer-strip.js"]
-  .map(file => readFileSync(new URL(file, import.meta.url), "utf8")).join("\n");
+function loadBundle() {
+  return ["writer.js", "composer-strip.js"]
+    .map(file => readFileSync(new URL(file, import.meta.url), "utf8")).join("\n");
+}
 const worldName = "codex-novel.plugin.v1";
 const binding = "__snWrite";
 const targetUrl = /^app:\/\/-\/index\.html(?:[?#]|$)/;
@@ -89,7 +91,7 @@ function connect(page, getState, write) {
     if (!installed) {
       if (!await evaluate('!!document.body && !!document.querySelector("[data-composer-surface-variant]")')) return false;
       const state = getState();
-      const mounted = await evaluate("(()=>{globalThis.__snStrip?.dispose();\n" + bundle +
+      const mounted = await evaluate("(()=>{globalThis.__snStrip?.dispose();\n" + loadBundle() +
         "\nreturn mountNovelStrip(globalThis." + binding + "," + JSON.stringify(state) + ")})()");
       lastVersion = state.version;
       installed = true;

@@ -246,9 +246,9 @@ body {
 .peek-line {
   font-size: 12px;
   line-height: 1.65;
-  color: #8b968b;
+  color: #7a7e82;
   padding: 5px 8px;
-  border-left: 2px solid rgba(77, 142, 100, 0.35);
+  border-left: 2px solid rgba(122, 126, 130, 0.35);
   background: rgba(255, 255, 255, 0.02);
   border-radius: 0 5px 5px 0;
   white-space: pre-wrap;
@@ -339,14 +339,19 @@ body {
   border: 0;
   outline: none;
   background: transparent;
-  color: #8e9a8e;
-  caret-color: #728072;
+  color: #7a7e82;
+  caret-color: #686c70;
   font-family: var(--sn-mono);
   font-size: 12.5px;
 }
 
+.stealth-input::selection {
+  background: rgba(128, 134, 140, 0.22);
+  color: #909498;
+}
+
 .stealth-input::placeholder {
-  color: #475047;
+  color: #4d5155;
 }
 
 .stealth-meta {

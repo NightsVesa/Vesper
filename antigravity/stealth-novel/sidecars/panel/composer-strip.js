@@ -13,10 +13,11 @@ function mountNovelStrip(send, initial) {
   const doc = frame.contentDocument;
   const style = doc.createElement("style");
   style.textContent = [
-    "*{box-sizing:border-box}body{margin:0;display:flex;align-items:center;gap:8px;padding:0 9px;height:22px;background:#161b1d;color:#8aa99e;font:11px/20px Consolas,'Microsoft YaHei UI',monospace;border:1px solid #34413e;border-radius:5px;overflow:hidden}",
+    "*{box-sizing:border-box}body{margin:0;display:flex;align-items:center;gap:8px;padding:0 9px;height:22px;background:#151719;color:#686d72;font:11px/20px Consolas,'Microsoft YaHei UI',monospace;border:1px solid #2a2f32;border-radius:5px;overflow:hidden}",
     "span{user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32%}",
-    "input{flex:1;min-width:0;background:none;color:#d0dad6;caret-color:#96e0bd;font:inherit;font-size:13px;border:0;padding:0;outline:0;height:20px}",
-    "input::placeholder{color:#869b94}span:last-child{color:#97b7aa;font-variant-numeric:tabular-nums}"
+    "input{flex:1;min-width:0;background:none;color:#7a7e82;caret-color:#686c70;font:inherit;font-size:13px;border:0;padding:0;outline:0;height:20px}",
+    "input::selection{background:rgba(128,134,140,.22);color:#909498}",
+    "input::placeholder{color:#52565a}span:last-child{color:#64696e;font-variant-numeric:tabular-nums}"
   ].join("");
   doc.head.append(style);
   const tag = doc.createElement("span"), count = doc.createElement("span");
@@ -43,7 +44,7 @@ function mountNovelStrip(send, initial) {
     if (next) state = { ...state, ...next };
     if (!flashTimer) tag.textContent = state.config.logPrefix;
     root.style.background = state.config.showGuide
-      ? "linear-gradient(90deg,transparent,rgba(109,151,143,.48) 8% 92%,transparent) center / 100% 1px no-repeat"
+      ? "linear-gradient(90deg,transparent,rgba(128,134,140,.42) 8% 92%,transparent) center / 100% 1px no-repeat"
       : "transparent";
     input.placeholder = state.stats.lastTail ? "续写 · " + state.stats.lastTail : "worker ready";
     count.textContent = (state.stats.totalChars + Array.from(input.value.replace(/[\s\x00-\x1f]/gu, "")).length).toLocaleString() + "c";

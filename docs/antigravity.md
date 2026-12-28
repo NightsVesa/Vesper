@@ -6,7 +6,7 @@ Windows 版 Antigravity 桌面端的本地侧栏插件，支持在右侧边栏�
 
 ## 安装
 
-1. 下载 [Antigravity 版 ZIP](https://github.com/NightsVesa/Vesper/releases/download/release-1/Vesper-Antigravity-1.1.0.zip)。
+1. 下载 [Antigravity 版 ZIP](https://github.com/NightsVesa/Vesper/releases/download/release-2/Vesper-Antigravity-1.1.1.zip)。
 2. 将压缩包解压到 Antigravity 的全局插件目录 `%USERPROFILE%\.gemini\config\plugins\`，确保目录结构为：
 
 ```text

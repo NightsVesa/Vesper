@@ -11,7 +11,41 @@ const self = fileURLToPath(import.meta.url);
 const statusFile = path.join(DATA_DIR, "session.json");
 const lockFile = path.join(DATA_DIR, "owner");
 const stopFile = path.join(DATA_DIR, "stop");
-const missing = "当前 Codex 没有可用的本机调试连接。未启动写作条，也未重启 Codex。";
+const missing = "当前 Codex 没有可用的本机调试连接。可先让 Vesper 配置 Codex 快捷方式，完全退出后从桌面的 Codex 重新启动。";
+const powershell = path.join(process.env.SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe");
+
+function resolveCodexAlias() {
+  const winApps = path.join(process.env.LOCALAPPDATA || "", "Microsoft", "WindowsApps");
+  const dirs = [
+    path.join(winApps, "OpenAI.Codex_2p2nqsd0c76g0"),
+    winApps
+  ];
+  for (const dir of dirs) {
+    try {
+      // WindowsApps AppExecutionAlias is an IO_REPARSE_TAG_APPEXECLINK reparse point:
+      // fs.existsSync returns false on it, whereas readdirSync reliably sees the entry.
+      if (fs.readdirSync(dir).some(name => name.toLowerCase() === "chatgpt-desktop.exe")) {
+        return path.join(dir, "chatgpt-desktop.exe");
+      }
+    } catch { /* Directory absent or inaccessible. */ }
+  }
+  return "";
+}
+
+function shortcuts(action) {
+  const script = path.join(path.dirname(self), "shortcuts.ps1");
+  const result = execFileSync(powershell,
+    ["-NoProfile", "-NonInteractive", "-File", script, "-Action", action],
+    { windowsHide: true, encoding: "utf8", timeout: 15000 }).trim();
+  switch (result) {
+    case "ready": return "桌面和开始菜单中的 Codex 快捷方式已更新（双击即自动启动并挂载写作条，支持右键固定到任务栏）。完全退出后从桌面或任务栏 Codex 图标启动即可。";
+    case "ready-vbs": return "桌面和开始菜单中的 Codex 快捷方式已更新（双击即自动启动并挂载写作条，与 Antigravity 一致）。完全退出后从桌面 Codex 图标启动即可。";
+    case "restored": return "已移除 Vesper 管理的快捷方式和本机启动器。完全退出后从原来的 ChatGPT 图标启动即可。";
+    case "conflict": return "已有同名 Codex 快捷方式，为保留原入口，未做更改。";
+    case "no-alias": return "未找到商店版 Codex 的 chatgpt-desktop.exe 启动别名，未创建快捷方式。";
+    default: throw Error("shortcut");
+  }
+}
 function alive(pid) {
   if (!Number.isSafeInteger(pid) || pid <= 0) return false;
   try { process.kill(pid, 0); return true; } catch { return false; }
@@ -35,7 +69,7 @@ Get-CimInstance Win32_Process -Filter "Name='ChatGPT.exe' OR Name='Codex.exe'" |
 Where-Object { $_.SessionId -eq $sid -and $_.ExecutablePath -match '\\WindowsApps\\OpenAI\.Codex_[^\\]+\\app\\(ChatGPT|Codex)\.exe$' -and $_.CommandLine -notmatch '--type=' -and $_.CommandLine -match '--remote-debugging-port=(\d+)' } |
 ForEach-Object { "$($_.ProcessId) $([regex]::Match($_.CommandLine,'--remote-debugging-port=(\d+)').Groups[1].Value)" }`;
   const opts = { windowsHide: true, encoding: "utf8", timeout: 8000 };
-  const apps = execFileSync(path.join(system, "WindowsPowerShell/v1.0/powershell.exe"),
+  const apps = execFileSync(powershell,
     ["-NoProfile", "-NonInteractive", "-Command", ps], opts);
   const sockets = execFileSync(path.join(system, "netstat.exe"), ["-ano", "-p", "tcp"], opts);
   for (const match of apps.matchAll(/^(\d+) (\d+)\s*$/gm)) {
@@ -64,7 +98,7 @@ async function worker() {
     while (alive(app.pid) && fs.existsSync(self) && read(stopFile) !== String(process.pid)) {
       const message = bridge.status();
       if (last !== message) {
-        fs.writeFileSync(statusFile + ".tmp", JSON.stringify({pid:process.pid, status:message}));
+        fs.writeFileSync(statusFile + ".tmp", JSON.stringify({ pid: process.pid, status: message }));
         fs.renameSync(statusFile + ".tmp", statusFile);
         last = message;
       }
@@ -79,18 +113,9 @@ async function worker() {
     }
   }
 }
-async function main(action) {
-  if (action === "worker") return worker();
-  const current = status();
-  if (action === "status") return current || "插件写作条已关闭";
-  if (action === "close") {
-    if (!current) return "插件写作条已关闭";
-    fs.writeFileSync(stopFile, read(lockFile));
-    for (let i = 0; i < 50 && status(); i++) await sleep(100);
-    return status() ? "正在关闭，请稍后查询状态" : "插件写作条已关闭";
-  }
-  if (action !== "open") throw Error("action");
-  if (current) return current;
+
+async function startWorker() {
+  if (status()) return status();
   const app = desktop();
   if (!app || !(await findPages(app.port)).length) return missing;
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -106,6 +131,48 @@ async function main(action) {
     if (child.exitCode !== null) break;
   }
   return status() || "写作后台未启动，请检查本机调试连接及 TXT 文件路径。";
+}
+
+async function attach() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const app = desktop();
+      if (app && (await findPages(app.port)).length) {
+        return await startWorker();
+      }
+    } catch { /* Wait for Electron CDP target to initialize. */ }
+    await sleep(400);
+  }
+  return missing;
+}
+
+async function launch() {
+  const alias = resolveCodexAlias();
+  if (!alias) return "未找到商店版 Codex 的 chatgpt-desktop.exe 启动别名。";
+  const child = spawn("cmd.exe", [
+    "/d", "/s", "/c", "start", "", alias,
+    "--remote-debugging-address=127.0.0.1",
+    "--remote-debugging-port=19229"
+  ], { detached: true, stdio: "ignore", windowsHide: true });
+  child.unref();
+  return attach();
+}
+
+async function main(action) {
+  if (action === "setup" || action === "restore") return shortcuts(action);
+  if (action === "launch") return launch();
+  if (action === "attach") return attach();
+  if (action === "worker") return worker();
+  const current = status();
+  if (action === "status") return current || "插件写作条已关闭";
+  if (action === "close") {
+    if (!current) return "插件写作条已关闭";
+    fs.writeFileSync(stopFile, read(lockFile));
+    for (let i = 0; i < 50 && status(); i++) await sleep(100);
+    return status() ? "正在关闭，请稍后查询状态" : "插件写作条已关闭";
+  }
+  if (action !== "open") throw Error("action");
+  return startWorker();
 }
 
 try {

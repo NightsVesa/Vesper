@@ -6,13 +6,23 @@ export const DATA_DIR = path.join(process.env.LOCALAPPDATA, "CodexNovelPlugin");
 const DRAFT_PATH = path.join(DATA_DIR, "draft.tmp");
 
 export function loadConfig() {
-  const p = path.join(process.env.LOCALAPPDATA, "CodexDirectNovel", "config.json");
-  const cfg = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8").replace(/^\uFEFF/, "")) : {};
-  const txtPath = cfg.OutputTxtPath || path.join(os.homedir(), "Documents", "codex-novel.txt");
+  const agPath = path.join(process.env.LOCALAPPDATA, "AntigravityStealthNovel", "config.json");
+  const legacyPath = path.join(process.env.LOCALAPPDATA, "CodexDirectNovel", "config.json");
+  const readJson = file => {
+    try { return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")) : {}; }
+    catch { return {}; }
+  };
+  const agCfg = readJson(agPath);
+  const legacyCfg = readJson(legacyPath);
+  const txtPath = agCfg.txtPath || legacyCfg.OutputTxtPath || path.join(os.homedir(), "Documents", "codex-novel.txt");
   if (!/^[a-z]:[\\/].*\.txt$/i.test(txtPath)) throw Error("需要本地 TXT 路径");
+  const autoIndent = typeof agCfg.autoIndent === "boolean" ? agCfg.autoIndent : legacyCfg.AutoIndentParagraph === true;
+  const showGuide = typeof agCfg.showGuide === "boolean" ? agCfg.showGuide : true;
   return {
-    txtPath, autoIndent: cfg.AutoIndentParagraph === true, showGuide: true,
-    logPrefix: String(cfg.LogPrefix || "[codex:idle]").slice(0,32)
+    txtPath,
+    autoIndent,
+    showGuide,
+    logPrefix: String(legacyCfg.LogPrefix || "[codex:idle]").slice(0, 32)
   };
 }
 

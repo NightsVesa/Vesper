@@ -1,7 +1,7 @@
 {
   "name": "stealth-novel",
   "displayName": "Vesper",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "在 Antigravity 会话输入框下方和侧栏悬停写作，移开即隐藏。Enter 或 Ctrl+S 追加到本地 txt。主窗口挂载使用已有的本机调试通道。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

@@ -6,8 +6,8 @@
 
 | 你在用 | 从哪里打开 | 安装与下载 |
 | --- | --- | --- |
-| **Codex** | 插件目录 → Vesper → 在聊天中试用 → 打开写作条 | [安装指南](docs/codex.md) · [下载 1.0.0](https://github.com/NightsVesa/Vesper/releases/download/release-1/Vesper-Codex-1.0.0.zip) |
-| **Antigravity** | 打开 Vesper 侧栏，在 `cfg` 中管理主窗口写作条 | [安装指南](docs/antigravity.md) · [下载 1.1.0](https://github.com/NightsVesa/Vesper/releases/download/release-1/Vesper-Antigravity-1.1.0.zip) |
+| **Codex** | 插件目录 → Vesper → 在聊天中试用 → 打开写作条 | [安装指南](docs/codex.md) · [下载 1.0.1](https://github.com/NightsVesa/Vesper/releases/download/release-2/Vesper-Codex-1.0.1.zip) |
+| **Antigravity** | 打开 Vesper 侧栏，在 `cfg` 中管理主窗口写作条 | [安装指南](docs/antigravity.md) · [下载 1.1.1](https://github.com/NightsVesa/Vesper/releases/download/release-2/Vesper-Antigravity-1.1.1.zip) |
 
 **两款插件可以独立安装。** 主窗口写作条依赖本机调试连接。只想试试手感、暂时不打算启用调试的用户，可以直接用 Antigravity 侧栏。
 
@@ -33,10 +33,10 @@
 
 ## 文件与隐私
 
-- 默认正文在 `%USERPROFILE%\Documents\codex-novel.txt`，使用 UTF-8，每次追加一段。两个版本默认指向同一文件，草稿各自保存。想分开写，可以在 Antigravity 的 `cfg` 里另选路径。
+- 默认正文在 `%USERPROFILE%\Documents\codex-novel.txt`，使用 UTF-8，每次追加一段。两款插件默认共享同一正文配置：Codex 版会优先读取 Antigravity 的 `cfg` 设置（保存路径、引导线、段首缩进，需在 Codex 写作后台重启后生效）；未提交草稿各自保存。
 - 草稿和正文都是**本地明文**。隐藏界面不等于加密。若 Documents 由云盘同步，文件也可能被同步。两端同时写同一文件时，请一次只在一端提交。
 - 插件在本机处理正文。Codex 的打开、状态和关闭指令走聊天流程，请只在写作条里输入正文。Antigravity 的本机侧栏服务能返回草稿和最近段落，避免在不受信任的共享电脑上使用。
-- 主窗口通过 Chrome DevTools Protocol（CDP）定位输入框并挂载界面。调试连接可以控制页面，只在可信电脑上使用，不要对外开放或转发端口。插件不会替你改快捷方式、注册表或应用安装包。[Electron 调试参数说明](https://www.electronjs.org/docs/latest/api/command-line-switches#--remote-debugging-portport)
+- 主窗口通过 Chrome DevTools Protocol（CDP）定位输入框并挂载界面。调试连接可以控制页面，只在可信电脑上使用，不要对外开放或转发端口。插件不会修改注册表或应用安装包；仅在用户于 Codex 中明确执行「配置 Codex 快捷方式」时，才在当前用户的桌面和开始菜单创建独立入口（可随时通过「恢复默认启动方式」清除）。[Electron 调试参数说明](https://www.electronjs.org/docs/latest/api/command-line-switches#--remote-debugging-portport)
 
 ## 兼容性
 
