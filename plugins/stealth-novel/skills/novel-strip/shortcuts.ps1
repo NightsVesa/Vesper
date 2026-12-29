@@ -250,8 +250,21 @@ if (-not $iconLocation -and (Test-Path -LiteralPath $cachedIcon -PathType Leaf))
     $iconLocation = "$cachedIcon,0"
 }
 
+$nodePath = 'node'
 $nodeCmd = Get-Command node.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-$nodePath = if ($nodeCmd) { $nodeCmd.Source } else { 'node' }
+if ($nodeCmd) {
+    $nodePath = $nodeCmd.Source
+    try {
+        # Resolve symlinks/junctions (e.g. fnm/nvm ephemeral multishell paths) to the permanent node.exe.
+        $realNode = (& $nodeCmd.Source -e "console.log(require('fs').realpathSync(process.execPath))" 2>$null | Select-Object -First 1)
+        if ($realNode) {
+            $realNode = $realNode.Trim()
+            if (Test-Path -LiteralPath $realNode -PathType Leaf) {
+                $nodePath = $realNode
+            }
+        }
+    } catch {}
+}
 [IO.File]::WriteAllText($launcherCfg, "$controlScript`r`n$nodePath`r`n", (New-Object System.Text.UTF8Encoding($false)))
 
 $mode = 'ready-vbs'

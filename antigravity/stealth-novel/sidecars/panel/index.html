@@ -55,11 +55,9 @@
           <input id="indentCheck" type="checkbox" />
           <span>段首自动缩进（全角两格）</span>
         </label>
-        <label class="check-item" id="codexRow">
-          <input id="codexOverlayCheck" type="checkbox" />
-          <span>同步挂载 Codex 桌面端写作条</span>
-        </label>
       </div>
+
+      <div id="cfgFeedback" class="cfg-feedback hidden" role="status"></div>
     </section>
 
     <!-- Main camouflage area: boring runtime worker logs by default; hover 'tail' to peek recent novel lines -->
@@ -85,8 +83,9 @@
             spellcheck="false"
             placeholder="worker ready · 输入正文，Enter 自动写入 txt"
           />
+          <button id="chapterButton" type="button" class="icon-btn" tabindex="-1">＋章</button>
           <span class="stealth-meta">
-            <span class="stealth-flash" id="saveFlash">saved</span>
+            <span class="stealth-flash" id="saveFlash" role="status"></span>
             <span class="stealth-count" id="charCount">0c</span>
             <button id="fileLinkBtn" class="stealth-file" type="button">codex-novel.txt</button>
           </span>

@@ -24,6 +24,10 @@ codex plugin list --marketplace novel-local
 
 如果当前窗口已有可用的本机调试连接，直接在 Vesper 详情页选择 **在聊天中试用**，发送 `打开写作条`。收到“已挂载”后，把鼠标移到任务输入框下面的细线，看到 `[codex:idle]` 再写正文。
 
+点击 **＋章** 或按 `Ctrl+Shift+Enter` [新建章节](../README.md#新建章节)。输入章名（可留空）后按 `Enter`，写作条会自动编号，把标题追加到同一个 TXT，再恢复草稿。点击 **取消** 可放弃新建。
+
+按 `↑` 回看上一段，按 `↓` 查看下一段或返回草稿。编辑后按 `Enter` 或 `Ctrl+S` 更新原段，按 `Ctrl+↓` 放弃修改并返回草稿。
+
 ### 使用快捷方式（1.0.1 起，打开即自动挂载）
 
 在 Vesper 中发送 `配置 Codex 快捷方式`。插件会在 `%LOCALAPPDATA%\CodexNovelPlugin\` 缓存商店版图标并用 Windows 自带的 `.NET` 编译器生成轻量无窗启动器 `VesperCodex.exe`（若系统缺少编译器则自动回退到静默脚本 `launch.vbs`），随后在当前用户的桌面和开始菜单各新建一个 **Codex** 入口。由于图标已本地缓存，后续微软商店自动升级不会导致图标变白；若有同名非本插件入口，插件会停止配置，避免覆盖。
@@ -54,7 +58,7 @@ chatgpt-desktop.exe --remote-debugging-port=19229
 
 ## 文件
 
-正文默认写入 `%USERPROFILE%\Documents\codex-novel.txt`。如已安装 Antigravity 版，插件会优先读取 `%LOCALAPPDATA%\AntigravityStealthNovel\config.json` 中的 `txtPath`、`autoIndent` 和 `showGuide`（修改后在下次启动写作后台时生效）；否则回退读取旧版 `%LOCALAPPDATA%\CodexDirectNovel\config.json` 中的 `OutputTxtPath`、`LogPrefix` 和 `AutoIndentParagraph`。仅接受本地盘符开头的绝对 TXT 路径。
+正文默认写入 `%USERPROFILE%\Documents\codex-novel.txt`。如已安装 Antigravity 版，插件会优先读取 `%LOCALAPPDATA%\AntigravityStealthNovel\config.json` 中的 `txtPath`、`autoIndent` 和 `showGuide`（修改后会自动同步生效）；否则回退读取旧版 `%LOCALAPPDATA%\CodexDirectNovel\config.json` 中的 `OutputTxtPath`、`LogPrefix` 和 `AutoIndentParagraph`。仅接受本地盘符开头的绝对 TXT 路径。
 
 草稿保存在 `%LOCALAPPDATA%\CodexNovelPlugin\draft.tmp`。如出现“请核对文件”，先检查最后一段是否已写入，再决定是否重试，避免重复。
 

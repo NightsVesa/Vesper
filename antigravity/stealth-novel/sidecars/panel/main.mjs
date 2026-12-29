@@ -5,30 +5,28 @@ import { Response, SidecarApp } from "sidecar_sdk";
 import { createHostBridge } from "./host-bridge.mjs";
 import { createNovelState } from "./novel-state.mjs";
 import {
-  getCodexOverlayStatus,
   normalizeConfig,
   openTxtInEditor,
   saveConfig,
-  stopCodexOverlayProcess,
-  syncCodexOverlayProcess,
 } from "./storage.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const NO_STORE = { "Cache-Control": "no-store, no-cache, must-revalidate" };
 
 const novel = createNovelState();
-const bridge = createHostBridge(novel.strip, novel.write);
+const bridge = createHostBridge(novel.strip, novel.write, novel.history);
 
 function parseBody(data) {
   if (!data) return {};
   if (typeof data === "string") {
     try {
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch {
       return {};
     }
   }
-  if (typeof data === "object") return data;
+  if (typeof data === "object" && !Array.isArray(data)) return data;
   return {};
 }
 
@@ -46,7 +44,6 @@ function buildStatePayload() {
   return {
     ...snapshot,
     bridge: bridge.status(),
-    codexOverlay: getCodexOverlayStatus(),
   };
 }
 
@@ -89,9 +86,46 @@ app.api(
   "GET"
 );
 
-app.api("/api/status", () => jsonResponse({ bridge: bridge.status(), version: novel.version }), "GET");
-for (const action of ["append", "draft"]) {
-  app.api("/api/" + action, data => jsonResponse(novel.write(action, parseBody(data))), "POST");
+app.api(
+  "/api/status",
+  () => {
+    try {
+      return jsonResponse({
+        bridge: bridge.status(),
+        version: novel.version,
+        syncToken: novel.syncToken,
+      });
+    } catch (err) {
+      return jsonResponse({ error: String(err?.message || err) }, 500);
+    }
+  },
+  "GET"
+);
+
+app.api(
+  "/api/history",
+  (data) => {
+    try {
+      return jsonResponse(novel.history(parseBody(data)));
+    } catch (err) {
+      return jsonResponse({ ok: false, error: String(err?.message || err) }, 500);
+    }
+  },
+  "POST"
+);
+
+for (const action of ["append", "chapter", "draft", "replace"]) {
+  app.api(
+    "/api/" + action,
+    (data) => {
+      try {
+        return jsonResponse(novel.write(action, parseBody(data)));
+      } catch (err) {
+        return jsonResponse({ ok: false, error: String(err?.message || err) }, 500);
+      }
+    },
+    "POST"
+  );
 }
 
 app.api(
@@ -99,11 +133,15 @@ app.api(
   async (data) => {
     try {
       const body = parseBody(data);
-      const config = normalizeConfig({ ...novel.config, ...body });
+      let config;
+      try {
+        config = normalizeConfig({ ...novel.config, ...body }, { strictPath: true });
+      } catch (err) {
+        return jsonResponse({ error: String(err?.message || err) }, 400);
+      }
       saveConfig(config);
       novel.update(config);
       await bridge.setEnabled(config.composerEnabled);
-      syncCodexOverlayProcess(config.codexOverlayEnabled, config);
       return jsonResponse(buildStatePayload());
     } catch (err) {
       return jsonResponse({ error: String(err?.message || err) }, 500);
@@ -116,22 +154,18 @@ app.api(
   "/api/open-file",
   async () => {
     try {
-      openTxtInEditor(novel.config.txtPath);
+      await openTxtInEditor(novel.config.txtPath);
       return jsonResponse({ ok: true, filePath: novel.config.txtPath });
     } catch (err) {
-      return jsonResponse({ ok: false, error: String(err?.message || err) }, 500);
+      console.error("[novel] open file failed", err?.code || err?.name);
+      return jsonResponse({ ok: false, error: "无法打开 TXT，请检查文件路径和默认应用" }, 500);
     }
   },
   "POST"
 );
 
-if (novel.config.codexOverlayEnabled) {
-  syncCodexOverlayProcess(true, novel.config);
-}
-
 async function shutdown() {
   await bridge.setEnabled(false);
-  stopCodexOverlayProcess();
   process.exit(0);
 }
 process.once("SIGTERM", shutdown);

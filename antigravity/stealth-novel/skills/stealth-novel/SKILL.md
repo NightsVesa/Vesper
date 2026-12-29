@@ -13,5 +13,5 @@ This plugin ships a persistent Antigravity side-pane web panel (`sidecars/panel`
   `[Vesper](sidecar://stealth-novel/panel/)`
 - To manage or enable/disable the plugin, link to:
   `[Vesper](customization://stealth-novel)`
-- The panel's `cfg` menu controls the Antigravity composer strip, guide, file path, log prefix, indentation and optional Codex overlay. The composer strip uses the existing local Antigravity debugging connection. Closing the panel keeps the strip running. If unavailable, use the panel and check its connection status.
-- Hover the line below the composer to type. Enter or Ctrl+S appends a paragraph. Move away, press Escape or switch windows to hide and retain the draft. Both views share the same file and draft.
+- The panel's `cfg` menu controls the Antigravity composer strip, guide, file path, log prefix and indentation. The composer strip uses the existing local Antigravity debugging connection. Closing the panel keeps the strip running. If unavailable, use the panel and check its connection status.
+- Hover the line below the composer to type. Enter or Ctrl+S appends the draft. Use Up and Down to browse saved paragraphs. Enter or Ctrl+S saves edits to the selected paragraph and returns to the draft. Ctrl+Down discards the edit. Move away, press Escape or switch windows to hide and retain the draft. Both views share the same file and draft.

@@ -15,4 +15,21 @@ If Err.Number <> 0 Then
 End If
 
 dir = fso.GetParentFolderName(WScript.ScriptFullName)
-shell.Run "node """ & dir & "\control.mjs"" attach", 0, False
+controlPath = dir & "\control.mjs"
+nodeExe = "node"
+
+cfgPath = localAppData & "\CodexNovelPlugin\launcher.cfg"
+If fso.FileExists(cfgPath) Then
+  Set cfgFile = fso.OpenTextFile(cfgPath, 1, False)
+  If Not cfgFile.AtEndOfStream Then
+    line1 = Trim(cfgFile.ReadLine)
+    If Len(line1) > 0 And fso.FileExists(line1) Then controlPath = line1
+  End If
+  If Not cfgFile.AtEndOfStream Then
+    line2 = Trim(cfgFile.ReadLine)
+    If Len(line2) > 0 And fso.FileExists(line2) Then nodeExe = line2
+  End If
+  cfgFile.Close
+End If
+
+shell.Run """" & nodeExe & """ """ & controlPath & """ attach", 0, False
